@@ -31,6 +31,14 @@
             filter: blur(12px);
             transition: filter 0.2s;
         }
+        /* Saat Admin aktif, izinkan klik kanan, seleksi teks, dan copy-paste */
+        body.admin-mode,
+        body.admin-mode * {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+        }
         header {
             background: var(--primary);
             color: white;
@@ -149,7 +157,7 @@
         .hidden { display: none; }
     </style>
 </head>
-<body oncontextmenu="return false;">
+<body oncontextmenu="return handleContextMenu(event);">
 
 <div id="watermarkOverlay" class="watermark"></div>
 
@@ -225,7 +233,7 @@
             <option value="free">Gratis (Bisa dibaca paket 7, 14, 30 Hari)</option>
             <option value="pro">Premium / Berbayar (Khusus paket 14 & 30 Hari)</option>
         </select>
-        <textarea id="newContent" rows="6" placeholder="Tulis isi materi di sini..."></textarea>
+        <textarea id="newContent" rows="6" placeholder="Tulis atau paste isi materi di sini (klik kanan aktif di mode Admin)..."></textarea>
         <button class="btn" id="saveArticleBtn" onclick="addArticle()">Simpan & Terbitkan Materi</button>
 
         <hr style="margin:25px 0; border:0; border-top:1px solid #cbd5e1;">
@@ -241,7 +249,7 @@
 <script>
     // KONFIGURASI UTAMA
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyS4P742kR-HZgPulX8yqrfu852AUXPMaJ4gUnf7dhJMI1c6mvzeze1Mjke2NnYUR6Afg/exec";
-    const ADMIN_PASSWORD = "Katumiri52"; // Ganti password admin Anda sebelum publish
+    const ADMIN_PASSWORD = "Katumiri52";
 
     const ACCESS_CODES = {
         "DOC7FREE": { days: 7, tier: "free", label: "Gratis 7 Hari" },
@@ -268,6 +276,19 @@
         return SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/");
     }
 
+    function isAdminActive() {
+        return !document.getElementById("adminSection").classList.contains("hidden");
+    }
+
+    // Izinkan klik kanan hanya saat Panel Admin sedang terbuka
+    function handleContextMenu(e) {
+        if (isAdminActive()) {
+            return true;
+        }
+        e.preventDefault();
+        return false;
+    }
+
     function getCachedArticles() {
         const stored = localStorage.getItem("doc_articles");
         if (!stored) {
@@ -286,7 +307,7 @@
                 localStorage.setItem("doc_articles", JSON.stringify(data.articles));
                 const active = JSON.parse(localStorage.getItem("doc_active_user") || "null");
                 if (active) renderArticleList(active.tier);
-                if (!document.getElementById("adminSection").classList.contains("hidden")) {
+                if (isAdminActive()) {
                     renderAdminList();
                 }
                 if (showAlert) alert("Daftar materi berhasil diperbarui!");
@@ -312,8 +333,9 @@
         }
     }
 
-    // PROTEKSI KEYBOARD & TAB BLUR
+    // PROTEKSI KEYBOARD & TAB BLUR (aktif untuk pembaca, longgar saat di Panel Admin)
     document.addEventListener("keydown", function(e) {
+        if (isAdminActive()) return;
         if (e.ctrlKey && ['c', 'u', 's', 'p', 'a'].includes(e.key.toLowerCase())) {
             e.preventDefault();
             alert("Konten ini dilindungi hak cipta Digital Optimal Center.");
@@ -321,7 +343,9 @@
         if (e.key === "F12") e.preventDefault();
     });
 
-    window.addEventListener("blur", () => document.body.classList.add("blurred"));
+    window.addEventListener("blur", () => {
+        if (!isAdminActive()) document.body.classList.add("blurred");
+    });
     window.addEventListener("focus", () => document.body.classList.remove("blurred"));
 
     // VERIFIKASI PEMBACA & KUNCI WAKTU
@@ -342,7 +366,6 @@
             session = { wa, code, tier: codeInfo.tier, label: codeInfo.label, expiry: expiryTime };
             localStorage.setItem(storageKey, JSON.stringify(session));
 
-            // Catat data pembaca ke Google Sheets
             await sendToCloud({
                 action: "logReader",
                 wa: wa,
@@ -361,6 +384,7 @@
     }
 
     function loadDashboard() {
+        document.body.classList.remove("admin-mode");
         const active = JSON.parse(localStorage.getItem("doc_active_user"));
         if (!active) return;
 
@@ -436,6 +460,8 @@
     function openAdminLogin() {
         const pass = prompt("Masukkan Password Admin D.O.C.:");
         if (pass === ADMIN_PASSWORD) {
+            document.body.classList.add("admin-mode");
+            document.body.classList.remove("blurred");
             document.getElementById("loginSection").classList.add("hidden");
             document.getElementById("dashboardSection").classList.add("hidden");
             document.getElementById("adminSection").classList.remove("hidden");
@@ -446,6 +472,7 @@
     }
 
     function closeAdmin() {
+        document.body.classList.remove("admin-mode");
         document.getElementById("adminSection").classList.add("hidden");
         if (localStorage.getItem("doc_active_user")) {
             loadDashboard();
@@ -516,4 +543,3 @@
 </script>
 </body>
 </html>
-
