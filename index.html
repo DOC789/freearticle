@@ -1,1 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D.O.C. Exclusive Reader - Digital Optimal Center</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            padding-bottom: 60px;
+        }
+        body.blurred .reader-content {
+            filter: blur(12px);
+            transition: filter 0.2s;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .brand { font-weight: bold; font-size: 1.1rem; }
+        .brand span { color: var(--accent); }
+        .admin-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .container {
+            max-width: 750px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .ad-banner {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 1px dashed #d97706;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #92400e;
+        }
+        h2 { margin-bottom: 12px; color: var(--primary); }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 1rem;
+        }
+        .btn-accent { background: var(--accent); color: #1e293b; }
+        .btn-danger { background: #dc2626; }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .badge-free { background: #dcfce7; color: #166534; }
+        .badge-pro { background: #fef3c7; color: #92400e; }
+        .article-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 0;
+            cursor: pointer;
+        }
+        .article-item:last-child { border-bottom: none; }
+        .article-item h3 { color: var(--primary); font-size: 1.1rem; }
+        .reader-box {
+            position: relative;
+            overflow: hidden;
+        }
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 2rem;
+            color: rgba(0, 0, 0, 0.06);
+            pointer-events: none;
+            z-index: 999;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+        .status-bar {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="watermarkOverlay" class="watermark"></div>
+
+<header>
+    <div class="brand">D.O.C. <span>READER</span></div>
+    <button class="admin-btn" onclick="openAdminLogin()">🔒 Admin</button>
+</header>
+
+<div class="container">
+    <!-- Slot Iklan / Promosi D.O.C. -->
+    <div class="ad-banner">
+        📢 <strong>Ruang Promosi Digital Optimal Center (D.O.C.)</strong><br>
+        Ingin bisnis Anda punya sistem digital otomatis & banjir order?
+        <a href="https://wa.me/628993686867?text=Halo%20Mas%20Michael%2C%20saya%20mau%20tanya%20info%20materi%20%26%20program%20D.O.C." target="_blank" style="color:#b45309; font-weight:bold;">Konsultasi di Sini</a>
+    </div>
+
+    <!-- HALAMAN LOGIN PEMBACA -->
+    <div id="loginSection" class="card">
+        <h2>Akses Materi Eksklusif</h2>
+        <p style="font-size:0.9rem; color:#64748b; margin-bottom:15px;">
+            Materi hanya dapat dibaca langsung di web app ini. Masukkan Nomor WhatsApp aktif dan Kode Akses Anda.
+        </p>
+        <label>Nomor WhatsApp (Contoh: 08993686867)</label>
+        <input type="tel" id="readerWa" placeholder="08xxxxxxxxxx">
+        
+        <label>Kode Akses</label>
+        <input type="text" id="accessCode" placeholder="Masukkan kode akses...">
+        
+        <button class="btn" id="loginBtn" onclick="verifyReader()">Buka Materi Sekarang</button>
+        
+        <div style="margin-top:15px; padding-top:15px; border-top:1px solid #e2e8f0; font-size:0.85rem;">
+            <strong>Belum punya kode?</strong><br>
+            • Gunakan kode <b>DOC7FREE</b> untuk akses percobaan <b>7 Hari Gratis</b>.<br>
+            • Untuk akses paket <b>14 Hari</b> atau <b>30 Hari</b>,
+            <a href="https://wa.me/628993686867?text=Halo%20Mas%20Michael%2C%20saya%20mau%20daftar%20kode%20akses%20D.O.C.%20Reader%20(14%20atau%2030%20hari)." target="_blank" style="color:#1e3a8a; font-weight:bold;">chat Admin via WhatsApp</a>.
+        </div>
+    </div>
+
+    <!-- HALAMAN DAFTAR ARTIKEL (SETELAH LOGIN) -->
+    <div id="dashboardSection" class="hidden">
+        <div class="status-bar">
+            <span id="userInfoText">WA: - | Paket: -</span>
+            <button onclick="logoutReader()" style="background:none; border:none; color:#dc2626; font-weight:bold; cursor:pointer;">Keluar</button>
+        </div>
+
+        <div id="articleListCard" class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0;">Daftar Materi & Artikel</h2>
+                <button onclick="syncArticlesFromCloud(true)" style="background:#e2e8f0; border:none; padding:5px 10px; border-radius:6px; font-size:0.8rem; cursor:pointer;">↻ Refresh</button>
+            </div>
+            <div id="articleListContainer">Memuat materi...</div>
+        </div>
+
+        <!-- TAMPILAN BACA ARTIKEL -->
+        <div id="readerCard" class="card reader-box hidden">
+            <button class="btn btn-accent" style="width:auto; padding:6px 14px; margin-bottom:15px; font-size:0.85rem;" onclick="backToList()">← Kembali ke Daftar</button>
+            <div id="readBadge"></div>
+            <h2 id="readTitle"></h2>
+            <div id="readContent" class="reader-content" style="white-space: pre-line; margin-top:15px; font-size:1.05rem;"></div>
+        </div>
+    </div>
+
+    <!-- PANEL ADMIN -->
+    <div id="adminSection" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2>Panel Admin D.O.C.</h2>
+            <button class="btn btn-danger" style="width:auto; padding:6px 12px; font-size:0.8rem;" onclick="closeAdmin()">Tutup Admin</button>
+        </div>
+
+        <h3>+ Tambah Materi / Artikel Baru</h3>
+        <input type="text" id="newTitle" placeholder="Judul Artikel / Materi">
+        <select id="newTier">
+            <option value="free">Gratis (Bisa dibaca paket 7, 14, 30 Hari)</option>
+            <option value="pro">Premium / Berbayar (Khusus paket 14 & 30 Hari)</option>
+        </select>
+        <textarea id="newContent" rows="6" placeholder="Tulis isi materi di sini..."></textarea>
+        <button class="btn" id="saveArticleBtn" onclick="addArticle()">Simpan & Terbitkan Materi</button>
+
+        <hr style="margin:25px 0; border:0; border-top:1px solid #cbd5e1;">
+
+        <h3>Kelola Kode Akses Pembaca</h3>
+        <p style="font-size:0.85rem; color:#64748b; margin-bottom:10px;">
+            Kode bawaan aktif: <b>DOC7FREE</b> (7 Hari), <b>DOC14PRO</b> (14 Hari), <b>DOC30VIP</b> (30 Hari).
+        </p>
+        <div id="adminArticleList" style="margin-top:15px;"></div>
+    </div>
+</div>
+
+<script>
+    // KONFIGURASI UTAMA
+    const SCRIPT_URL = "TEMPEL_URL_WEB_APP_ANDA_DI_SINI";
+    const ADMIN_PASSWORD = "admin123"; // Ganti password admin Anda sebelum publish
+
+    const ACCESS_CODES = {
+        "DOC7FREE": { days: 7, tier: "free", label: "Gratis 7 Hari" },
+        "DOC14PRO": { days: 14, tier: "pro", label: "Premium 14 Hari" },
+        "DOC30VIP": { days: 30, tier: "pro", label: "VIP 30 Hari" }
+    };
+
+    const defaultArticles = [
+        {
+            id: 1,
+            title: "Bab 1: Mindset Digital Marketing untuk UMKM & Pebisnis",
+            tier: "free",
+            content: "Selamat datang di Digital Optimal Center (D.O.C.).\n\nBanyak pebisnis terjebak perang harga karena tidak memiliki sistem penawaran yang tepat. Di materi ini kita akan membahas bagaimana membangun aset digital yang bekerja 24 jam tanpa harus bergantung pada algoritma media sosial semata."
+        },
+        {
+            id: 2,
+            title: "Bab 2: Rahasia Copywriting Penutup Penjualan (Materi Berbayar)",
+            tier: "pro",
+            content: "Ini adalah materi eksklusif khusus member paket 14 Hari dan 30 Hari.\n\nFormula penawaran yang sulit ditolak terdiri dari 3 elemen utama: urgensi waktu, bukti nyata, dan garansi bebas risiko..."
+        }
+    ];
+
+    function isCloudConfigured() {
+        return SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/");
+    }
+
+    function getCachedArticles() {
+        const stored = localStorage.getItem("doc_articles");
+        if (!stored) {
+            localStorage.setItem("doc_articles", JSON.stringify(defaultArticles));
+            return defaultArticles;
+        }
+        return JSON.parse(stored);
+    }
+
+    async function syncArticlesFromCloud(showAlert = false) {
+        if (!isCloudConfigured()) return getCachedArticles();
+        try {
+            const res = await fetch(`${SCRIPT_URL}?action=getArticles`);
+            const data = await res.json();
+            if (data.status === "ok" && Array.isArray(data.articles)) {
+                localStorage.setItem("doc_articles", JSON.stringify(data.articles));
+                const active = JSON.parse(localStorage.getItem("doc_active_user") || "null");
+                if (active) renderArticleList(active.tier);
+                if (!document.getElementById("adminSection").classList.contains("hidden")) {
+                    renderAdminList();
+                }
+                if (showAlert) alert("Daftar materi berhasil diperbarui!");
+                return data.articles;
+            }
+        } catch (err) {
+            console.error("Gagal sinkronisasi artikel:", err);
+        }
+        return getCachedArticles();
+    }
+
+    async function sendToCloud(payload) {
+        if (!isCloudConfigured()) return;
+        try {
+            await fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+        } catch (err) {
+            console.error("Gagal kirim ke Google Sheets:", err);
+        }
+    }
+
+    // PROTEKSI KEYBOARD & TAB BLUR
+    document.addEventListener("keydown", function(e) {
+        if (e.ctrlKey && ['c', 'u', 's', 'p', 'a'].includes(e.key.toLowerCase())) {
+            e.preventDefault();
+            alert("Konten ini dilindungi hak cipta Digital Optimal Center.");
+        }
+        if (e.key === "F12") e.preventDefault();
+    });
+
+    window.addEventListener("blur", () => document.body.classList.add("blurred"));
+    window.addEventListener("focus", () => document.body.classList.remove("blurred"));
+
+    // VERIFIKASI PEMBACA & KUNCI WAKTU
+    async function verifyReader() {
+        const wa = document.getElementById("readerWa").value.trim();
+        const code = document.getElementById("accessCode").value.trim().toUpperCase();
+
+        if (wa.length < 9) return alert("Masukkan nomor WhatsApp yang valid!");
+        if (!ACCESS_CODES[code]) return alert("Kode akses tidak valid atau salah!");
+
+        const codeInfo = ACCESS_CODES[code];
+        const storageKey = `doc_session_${wa}_${code}`;
+        let session = JSON.parse(localStorage.getItem(storageKey));
+
+        const now = Date.now();
+        if (!session) {
+            const expiryTime = now + (codeInfo.days * 24 * 60 * 60 * 1000);
+            session = { wa, code, tier: codeInfo.tier, label: codeInfo.label, expiry: expiryTime };
+            localStorage.setItem(storageKey, JSON.stringify(session));
+
+            // Catat data pembaca ke Google Sheets
+            await sendToCloud({
+                action: "logReader",
+                wa: wa,
+                code: code,
+                tier: codeInfo.tier,
+                label: codeInfo.label,
+                expiry: new Date(expiryTime).toISOString()
+            });
+        } else if (now > session.expiry) {
+            return alert(`Masa aktif kode ${code} (${codeInfo.label}) untuk nomor ${wa} sudah HABIS! Silakan hubungi Admin via WA 08993686867 untuk perpanjangan.`);
+        }
+
+        localStorage.setItem("doc_active_user", JSON.stringify(session));
+        await syncArticlesFromCloud(false);
+        loadDashboard();
+    }
+
+    function loadDashboard() {
+        const active = JSON.parse(localStorage.getItem("doc_active_user"));
+        if (!active) return;
+
+        if (Date.now() > active.expiry) {
+            logoutReader();
+            return alert("Masa baca Anda telah berakhir.");
+        }
+
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("adminSection").classList.add("hidden");
+        document.getElementById("dashboardSection").classList.remove("hidden");
+
+        document.getElementById("watermarkOverlay").innerText = `${active.wa} - D.O.C.`;
+
+        const sisaHari = Math.max(1, Math.ceil((active.expiry - Date.now()) / (1000 * 60 * 60 * 24)));
+        document.getElementById("userInfoText").innerText = `WA: ${active.wa} | Sisa: ${sisaHari} Hari (${active.label})`;
+
+        renderArticleList(active.tier);
+    }
+
+    function renderArticleList(userTier) {
+        const articles = getCachedArticles();
+        const container = document.getElementById("articleListContainer");
+        container.innerHTML = "";
+
+        articles.forEach(art => {
+            const isLocked = (art.tier === "pro" && userTier === "free");
+            const badgeHtml = art.tier === "free"
+                ? `<span class="badge badge-free">GRATIS (7 HARI)</span>`
+                : `<span class="badge badge-pro">PREMIUM (14/30 HARI)</span>`;
+
+            const div = document.createElement("div");
+            div.className = "article-item";
+            div.innerHTML = `
+                ${badgeHtml}
+                <h3>${isLocked ? "🔒 " : "📖 "}${art.title}</h3>
+                <p style="font-size:0.85rem; color:#64748b;">
+                    ${isLocked ? "Upgrade ke paket 14 atau 30 hari untuk membuka materi ini." : "Klik untuk membaca materi"}
+                </p>
+            `;
+            div.onclick = () => {
+                if (isLocked) {
+                    alert("Materi ini khusus paket Berbayar (14 atau 30 Hari). Silakan hubungi Mas Michael via WA 08993686867 untuk upgrade!");
+                } else {
+                    openArticle(art);
+                }
+            };
+            container.appendChild(div);
+        });
+    }
+
+    function openArticle(art) {
+        document.getElementById("articleListCard").classList.add("hidden");
+        document.getElementById("readerCard").classList.remove("hidden");
+        document.getElementById("readTitle").innerText = art.title;
+        document.getElementById("readContent").innerText = art.content;
+        window.scrollTo(0, 0);
+    }
+
+    function backToList() {
+        document.getElementById("readerCard").classList.add("hidden");
+        document.getElementById("articleListCard").classList.remove("hidden");
+    }
+
+    function logoutReader() {
+        localStorage.removeItem("doc_active_user");
+        document.getElementById("watermarkOverlay").innerText = "";
+        document.getElementById("dashboardSection").classList.add("hidden");
+        document.getElementById("loginSection").classList.remove("hidden");
+    }
+
+    // FUNGSI ADMIN
+    function openAdminLogin() {
+        const pass = prompt("Masukkan Password Admin D.O.C.:");
+        if (pass === ADMIN_PASSWORD) {
+            document.getElementById("loginSection").classList.add("hidden");
+            document.getElementById("dashboardSection").classList.add("hidden");
+            document.getElementById("adminSection").classList.remove("hidden");
+            syncArticlesFromCloud(false).then(() => renderAdminList());
+        } else if (pass !== null) {
+            alert("Password Admin salah!");
+        }
+    }
+
+    function closeAdmin() {
+        document.getElementById("adminSection").classList.add("hidden");
+        if (localStorage.getItem("doc_active_user")) {
+            loadDashboard();
+        } else {
+            document.getElementById("loginSection").classList.remove("hidden");
+        }
+    }
+
+    async function addArticle() {
+        const title = document.getElementById("newTitle").value.trim();
+        const tier = document.getElementById("newTier").value;
+        const content = document.getElementById("newContent").value.trim();
+
+        if (!title || !content) return alert("Judul dan isi materi wajib diisi!");
+
+        const btn = document.getElementById("saveArticleBtn");
+        btn.disabled = true;
+        btn.innerText = "Menyimpan...";
+
+        const newItem = { id: Date.now(), title, tier, content };
+        const articles = getCachedArticles();
+        articles.unshift(newItem);
+        localStorage.setItem("doc_articles", JSON.stringify(articles));
+
+        await sendToCloud({
+            action: "addArticle",
+            title: title,
+            tier: tier,
+            content: content
+        });
+
+        document.getElementById("newTitle").value = "";
+        document.getElementById("newContent").value = "";
+        btn.disabled = false;
+        btn.innerText = "Simpan & Terbitkan Materi";
+
+        alert("Materi baru berhasil disimpan & diterbitkan!");
+        renderAdminList();
+    }
+
+    async function deleteArticle(id) {
+        if (!confirm("Hapus materi ini?")) return;
+        const articles = getCachedArticles().filter(a => String(a.id) !== String(id));
+        localStorage.setItem("doc_articles", JSON.stringify(articles));
+
+        await sendToCloud({ action: "deleteArticle", id: id });
+        renderAdminList();
+    }
+
+    function renderAdminList() {
+        const articles = getCachedArticles();
+        const container = document.getElementById("adminArticleList");
+        container.innerHTML = "<h4>Daftar Materi Terbit:</h4>";
+        articles.forEach(a => {
+            container.innerHTML += `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee;">
+                    <span style="font-size:0.9rem;">[${String(a.tier).toUpperCase()}] ${a.title}</span>
+                    <button onclick="deleteArticle('${a.id}')" style="color:red; border:none; background:none; cursor:pointer;">Hapus</button>
+                </div>
+            `;
+        });
+    }
+
+    window.onload = () => {
+        syncArticlesFromCloud(false);
+        if (localStorage.getItem("doc_active_user")) loadDashboard();
+    };
+</script>
+</body>
+</html>
 
